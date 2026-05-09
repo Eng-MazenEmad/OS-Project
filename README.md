@@ -10,23 +10,19 @@ The application provides a modern graphical user interface (GUI) with real-time 
 
 ## 👥 Team Members
 
-- مازن عماد عبد الستار احمد - 20240766
-
-- احمد علي محسن ابراهيم - 20240062
-
--عبدالله سيد محمد علي - 20240576
-
--مريم عبدالباقي محمد ماهر - 20240939
-
-- مريم صابر لبيب سلوانس - 20240936
-
-- هند مصطفى سعد مصطفى - 20241105
-
-- مريم محمد عبد المحسن عبدالغفار - 20240948 
+|                  Name                    |     ID     |
+|------------------------------------------|------------|
+| Mazen Emad Abdel Sattar Ahmed            |  20240766  |
+| Ahmed Ali Mohsen Ibrahim                 |  20240062  |
+| Abdullah Sayed Mohammed Ali              |  20240576  |
+| Maryam Abdel Baqi Mohammed Maher         |  20240939  |
+| Maryam Saber Labib Selwanas              |  20240936  |
+| Hind Mostafa Saad Mostafa                |  20241105  |
+| Maryam Mohammed AbdelMohsen AbdelGhaffar |  20240948  |
 
 ---
 
-### Prerequisites
+### 🚀 Prerequisites
 
 | Requirement |    Version     |          Notes         |
 |-------------|----------------|------------------------|
@@ -36,6 +32,7 @@ The application provides a modern graphical user interface (GUI) with real-time 
 | matplotlib  | 3.5+           | For graphs and charts  |
 | numpy       | 1.21+          | For calculations       |
 
+---
 
 ## 🚀 Executable & Run Instructions
 
@@ -45,11 +42,11 @@ The application provides a modern graphical user interface (GUI) with real-time 
 # ✅ MUST check "Add Python to PATH" during installation
 # Restart computer after installation
 ```
-2. Install Required Library
+### 2. Install Required Library
 ```bash
 python -m pip install matplotlib numpy
 ```
-3. Run Application
+### 3. Run Application
 ```bash
 # Navigate to project folder
 cd Desktop/OS-Project
