@@ -405,7 +405,7 @@ class SchedulerGUI:
     def load_scenario_d(self):
         """Scenario D: Interactive-style fairness case"""
         self.clear_all()
-        processes = [(1, 0, 20), (2, 1, 2), (3, 2, 2), (4, 3, 2), (5, 4, 2)]
+        processes = [(1, 0, 7), (2, 1, 3), (3, 2, 8), (4, 2, 3), (5, 3, 6)]
         for pid, arrival, burst in processes:
             self.processes.append((pid, arrival, burst))
             self.tree.insert('', 'end', values=(pid, arrival, burst))
@@ -416,11 +416,11 @@ class SchedulerGUI:
         messagebox.showinfo("Scenario D", 
             "🔄 Interactive Fairness Case\n\n"
             "Processes:\n"
-            "P1: Arrival=0, Burst=20 (CPU-bound)\n"
-            "P2: Arrival=1, Burst=2 (Interactive)\n"
-            "P3: Arrival=2, Burst=2 (Interactive)\n"
-            "P4: Arrival=3, Burst=2 (Interactive)\n"
-            "P5: Arrival=4, Burst=2 (Interactive)\n\n"
+            "P1: Arrival=0, Burst=7\n"
+            "P2: Arrival=1, Burst=3\n"
+            "P3: Arrival=2, Burst=8\n"
+            "P4: Arrival=2, Burst=3\n"
+            "P5: Arrival=3, Burst=6\n\n"
             f"Quantum = {self.quantum_var.get()}\n\n"
             "Tests FIRST RESPONSE TIME - RR gives faster response!")
     
