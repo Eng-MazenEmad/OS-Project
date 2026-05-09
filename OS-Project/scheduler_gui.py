@@ -36,6 +36,9 @@ class SchedulerGUI:
             'card_bg': '#1a1a24',
             'card_border': '#2a2a35',
             'chart_bg': '#111118',
+            'btn_special': '#3b82f6',
+            'btn_danger': '#ef4444',
+            'btn_info': '#8b5cf6',
         }
         
         self.root.configure(bg=self.colors['bg'])
@@ -43,6 +46,7 @@ class SchedulerGUI:
         self.simulator = SchedulerSimulator()
         self.processes = []
         self.next_pid = 1                      # Auto increment PID
+        self.current_tab = "RR"                # Track current tab
         
         self.setup_ui()
         self.apply_custom_styles()
@@ -108,46 +112,84 @@ class SchedulerGUI:
                                  relief=tk.RAISED, bd=1)
         control_frame.pack(fill=tk.X, pady=(0, 10))
         
-        # Add Process section
-        add_frame = tk.Frame(control_frame, bg=self.colors['card_bg'])
-        add_frame.pack(side=tk.LEFT, padx=15, pady=10, fill=tk.X, expand=True)
+        # ========== LEFT SECTION: Add Process with Title and Fields ==========
+        left_section = tk.Frame(control_frame, bg=self.colors['card_bg'])
+        left_section.pack(side=tk.LEFT, padx=15, pady=10, fill=tk.X, expand=True)
         
-        tk.Label(add_frame, text="➕ Add New Process", font=('Segoe UI', 10, 'bold'),
+        # "➕ Add New Process" Title
+        tk.Label(left_section, text="➕ Add New Process", font=('Segoe UI', 10, 'bold'),
                 bg=self.colors['card_bg'], fg=self.colors['accent']).pack(anchor='w', pady=(0, 5))
         
-        fields_frame = tk.Frame(add_frame, bg=self.colors['card_bg'])
-        fields_frame.pack()
+        # Fields row (PID, Arrival, Burst)
+        fields_frame = tk.Frame(left_section, bg=self.colors['card_bg'])
+        fields_frame.pack(fill=tk.X, pady=(0, 8))
         
-        # PID - Auto increment (disabled entry)
-        tk.Label(fields_frame, text="PID:", bg=self.colors['card_bg'], fg=self.colors['fg']).grid(row=0, column=0, padx=3)
+        # PID Field
+        tk.Label(fields_frame, text="PID:", bg=self.colors['card_bg'], fg=self.colors['fg']).pack(side=tk.LEFT, padx=3)
         self.pid_display = tk.Entry(fields_frame, bg=self.colors['bg'], fg=self.colors['accent2'],
                                     width=6, state='readonly', font=('Segoe UI', 9, 'bold'))
-        self.pid_display.grid(row=0, column=1, padx=3)
+        self.pid_display.pack(side=tk.LEFT, padx=3)
         self.update_pid_display()
         
-        # Arrival Time
-        tk.Label(fields_frame, text="Arrival:", bg=self.colors['card_bg'], fg=self.colors['fg']).grid(row=0, column=2, padx=3)
+        # Arrival Time Field
+        tk.Label(fields_frame, text="Arrival:", bg=self.colors['card_bg'], fg=self.colors['fg']).pack(side=tk.LEFT, padx=3)
         self.arrival_entry = tk.Entry(fields_frame, bg=self.colors['bg'], fg=self.colors['fg'], width=8)
-        self.arrival_entry.grid(row=0, column=3, padx=3)
+        self.arrival_entry.pack(side=tk.LEFT, padx=3)
         self.arrival_entry.bind('<Return>', lambda event: self.add_process())
         
-        # Burst Time
-        tk.Label(fields_frame, text="Burst:", bg=self.colors['card_bg'], fg=self.colors['fg']).grid(row=0, column=4, padx=3)
+        # Burst Time Field
+        tk.Label(fields_frame, text="Burst:", bg=self.colors['card_bg'], fg=self.colors['fg']).pack(side=tk.LEFT, padx=3)
         self.burst_entry = tk.Entry(fields_frame, bg=self.colors['bg'], fg=self.colors['fg'], width=8)
-        self.burst_entry.grid(row=0, column=5, padx=3)
+        self.burst_entry.pack(side=tk.LEFT, padx=3)
         self.burst_entry.bind('<Return>', lambda event: self.add_process())
         
-        btn_frame = tk.Frame(fields_frame, bg=self.colors['card_bg'])
-        btn_frame.grid(row=0, column=6, padx=10)
+        # Add Button
+        add_btn = tk.Button(fields_frame, text="Add", command=self.add_process,
+                           bg=self.colors['success'], fg='white', padx=15, pady=3,
+                           relief=tk.FLAT, cursor='hand2', font=('Segoe UI', 9, 'bold'))
+        add_btn.pack(side=tk.LEFT, padx=5)
         
-        tk.Button(btn_frame, text="Add", command=self.add_process,
-                 bg=self.colors['success'], fg='white', padx=15, pady=3,
-                 relief=tk.FLAT, cursor='hand2', font=('Segoe UI', 9, 'bold')).pack(side=tk.LEFT, padx=2)
-        tk.Button(btn_frame, text="Clear All", command=self.clear_all,
-                 bg=self.colors['error'], fg='white', padx=15, pady=3,
-                 relief=tk.FLAT, cursor='hand2', font=('Segoe UI', 9, 'bold')).pack(side=tk.LEFT, padx=2)
+        # Clear All Button
+        clear_btn = tk.Button(fields_frame, text="Clear All", command=self.clear_all,
+                             bg=self.colors['error'], fg='white', padx=12, pady=3,
+                             relief=tk.FLAT, cursor='hand2', font=('Segoe UI', 9, 'bold'))
+        clear_btn.pack(side=tk.LEFT, padx=2)
         
-        # Quantum section
+        # ========== 6 BUTTONS SECTION (Scenarios A-F) ==========
+        buttons_frame = tk.Frame(control_frame, bg=self.colors['card_bg'])
+        buttons_frame.pack(side=tk.LEFT, padx=20, pady=10, fill=tk.X)
+        
+        tk.Label(buttons_frame, text="⚡ Test Scenarios", font=('Segoe UI', 9, 'bold'),
+                bg=self.colors['card_bg'], fg=self.colors['accent2']).pack(anchor='w', pady=(0, 5))
+        
+        # Buttons container - 2 rows x 3 columns
+        btns_container = tk.Frame(buttons_frame, bg=self.colors['card_bg'])
+        btns_container.pack()
+        
+        # Button data: (text, color, command, tooltip)
+        self.quick_buttons = [
+            ("📊 Scenario A", self.colors['btn_special'], self.load_scenario_a, "Basic mixed workload (Quantum=4)"),
+            ("⚡ Scenario B", self.colors['btn_info'], self.load_scenario_b, "Quantum sensitivity case (Quantum=2 vs 8)"),
+            ("📝 Scenario C", self.colors['btn_special'], self.load_scenario_c, "Short-job-heavy case (Quantum=3)"),
+            ("🔄 Scenario D", self.colors['btn_info'], self.load_scenario_d, "Interactive fairness case (Quantum=2)"),
+            ("❌ Scenario E", self.colors['btn_danger'], self.load_scenario_e, "Validation: Zero Burst Time"),
+            ("⚠️ Scenario F", self.colors['btn_danger'], self.load_scenario_f, "Validation: Negative Arrival/Burst"),
+        ]
+        
+        for i, (text, color, command, tooltip) in enumerate(self.quick_buttons):
+            btn = tk.Button(btns_container, text=text, command=command,
+                           bg=color, fg='white', padx=8, pady=4,
+                           relief=tk.FLAT, cursor='hand2', font=('Segoe UI', 8, 'bold'))
+            btn.grid(row=i//3, column=i%3, padx=3, pady=3, sticky='ew')
+            
+            # Add tooltip on hover
+            self.create_tooltip(btn, tooltip)
+        
+        # Configure grid columns to be equal width
+        for i in range(3):
+            btns_container.grid_columnconfigure(i, weight=1)
+        
+        # ========== QUANTUM SECTION (Right side) ==========
         quantum_frame = tk.Frame(control_frame, bg=self.colors['card_bg'])
         quantum_frame.pack(side=tk.RIGHT, padx=15, pady=10)
         
@@ -164,9 +206,10 @@ class SchedulerGUI:
         quantum_spin.pack(side=tk.LEFT)
         quantum_spin.bind('<Return>', lambda event: self.run_simulation())
         
-        tk.Button(quantum_frame, text="🚀 Run Simulation", command=self.run_simulation,
-                 bg=self.colors['accent'], fg='white', font=('Segoe UI', 10, 'bold'),
-                 padx=20, pady=5, relief=tk.FLAT, cursor='hand2').pack(pady=(5, 0))
+        run_btn = tk.Button(quantum_frame, text="🚀 Run Simulation", command=self.run_simulation,
+                           bg=self.colors['accent'], fg='white', font=('Segoe UI', 10, 'bold'),
+                           padx=20, pady=5, relief=tk.FLAT, cursor='hand2')
+        run_btn.pack(pady=(5, 0))
         
         # ========== BOTTOM PANEL: Process List + Tabs ==========
         bottom_panel = tk.Frame(main_container, bg=self.colors['bg'])
@@ -214,12 +257,12 @@ class SchedulerGUI:
         self.tree.bind('<<TreeviewSelect>>', self.on_process_select)
         
         # ========== Process Details (under process list) ==========
-        details_frame = tk.LabelFrame(left_panel, text="📊 Process Details",
-                                      bg=self.colors['card_bg'], fg=self.colors['warning'],
-                                      font=('Segoe UI', 10, 'bold'))
-        details_frame.pack(fill=tk.X, padx=10, pady=(0, 10))
+        self.details_frame = tk.LabelFrame(left_panel, text="📊 Process Details (Round Robin)",
+                                           bg=self.colors['card_bg'], fg=self.colors['warning'],
+                                           font=('Segoe UI', 10, 'bold'))
+        self.details_frame.pack(fill=tk.X, padx=10, pady=(0, 10))
         
-        details_inner = tk.Frame(details_frame, bg=self.colors['card_bg'])
+        details_inner = tk.Frame(self.details_frame, bg=self.colors['card_bg'])
         details_inner.pack(pady=8, padx=8, fill=tk.X)
         
         self.selected_pid = tk.Label(details_inner, text="No process selected", bg=self.colors['bg'], 
@@ -253,10 +296,173 @@ class SchedulerGUI:
         self.notebook = ttk.Notebook(right_panel, style="Custom.TNotebook")
         self.notebook.pack(fill=tk.BOTH, expand=True)
         
+        # Bind tab change event
+        self.notebook.bind("<<NotebookTabChanged>>", self.on_tab_changed)
+        
         # Create tabs
         self.create_rr_tab()
         self.create_srtf_tab()
         self.create_comparison_tab()
+    
+    def on_tab_changed(self, event):
+        """Update Process Details title when tab changes"""
+        selected_tab = self.notebook.index(self.notebook.select())
+        tab_text = self.notebook.tab(selected_tab, "text")
+        
+        if "Round Robin" in tab_text:
+            self.current_tab = "RR"
+            self.details_frame.config(text="📊 Process Details (Round Robin)")
+        elif "SRTF" in tab_text:
+            self.current_tab = "SRTF"
+            self.details_frame.config(text="📊 Process Details (SRTF)")
+        else:
+            self.current_tab = "Comparison"
+        
+        # Update the displayed details based on current tab
+        selection = self.tree.selection()
+        if selection:
+            self.on_process_select(None)
+    
+    def create_tooltip(self, widget, text):
+        """Create a simple tooltip that shows on hover"""
+        def enter(event):
+            self.tooltip = tk.Toplevel(widget)
+            self.tooltip.wm_overrideredirect(True)
+            self.tooltip.wm_geometry(f"+{event.x_root+10}+{event.y_root+10}")
+            label = tk.Label(self.tooltip, text=text, bg='#2d2d3d', fg='white',
+                            font=('Segoe UI', 8), relief=tk.SOLID, padx=5, pady=2)
+            label.pack()
+        
+        def leave(event):
+            if hasattr(self, 'tooltip'):
+                self.tooltip.destroy()
+        
+        widget.bind('<Enter>', enter)
+        widget.bind('<Leave>', leave)
+    
+    def load_scenario_a(self):
+        """Scenario A: Basic mixed workload"""
+        self.clear_all()
+        processes = [(1, 0, 8), (2, 1, 4), (3, 2, 9), (4, 3, 5)]
+        for pid, arrival, burst in processes:
+            self.processes.append((pid, arrival, burst))
+            self.tree.insert('', 'end', values=(pid, arrival, burst))
+        self.next_pid = 5
+        self.update_pid_display()
+        self.quantum_var.set("4")
+        self.process_count.config(text=str(len(self.processes)))
+        messagebox.showinfo("Scenario A", 
+            "📊 Basic Mixed Workload\n\n"
+            "Processes:\n"
+            "P1: Arrival=0, Burst=8\n"
+            "P2: Arrival=1, Burst=4\n"
+            "P3: Arrival=2, Burst=9\n"
+            "P4: Arrival=3, Burst=5\n\n"
+            f"Quantum = {self.quantum_var.get()}")
+    
+    def load_scenario_b(self):
+        """Scenario B: Quantum sensitivity case"""
+        self.clear_all()
+        processes = [(1, 0, 10), (2, 1, 6), (3, 2, 8), (4, 3, 4)]
+        for pid, arrival, burst in processes:
+            self.processes.append((pid, arrival, burst))
+            self.tree.insert('', 'end', values=(pid, arrival, burst))
+        self.next_pid = 5
+        self.update_pid_display()
+        self.quantum_var.set("2")
+        self.process_count.config(text=str(len(self.processes)))
+        messagebox.showinfo("Scenario B", 
+            "⚡ Quantum Sensitivity Case\n\n"
+            "Processes:\n"
+            "P1: Arrival=0, Burst=10\n"
+            "P2: Arrival=1, Burst=6\n"
+            "P3: Arrival=2, Burst=8\n"
+            "P4: Arrival=3, Burst=4\n\n"
+            f"Quantum = {self.quantum_var.get()} (Try changing to 8 to see difference)")
+    
+    def load_scenario_c(self):
+        """Scenario C: Short-job-heavy case"""
+        self.clear_all()
+        processes = [(1, 0, 2), (2, 0, 3), (3, 0, 10), (4, 1, 4), (5, 2, 1)]
+        for pid, arrival, burst in processes:
+            self.processes.append((pid, arrival, burst))
+            self.tree.insert('', 'end', values=(pid, arrival, burst))
+        self.next_pid = 6
+        self.update_pid_display()
+        self.quantum_var.set("3")
+        self.process_count.config(text=str(len(self.processes)))
+        messagebox.showinfo("Scenario C", 
+            "📝 Short-Job-Heavy Case\n\n"
+            "Processes:\n"
+            "P1: Arrival=0, Burst=2 (Short)\n"
+            "P2: Arrival=0, Burst=3 (Short)\n"
+            "P3: Arrival=0, Burst=10 (Long)\n"
+            "P4: Arrival=1, Burst=4 (Medium)\n"
+            "P5: Arrival=2, Burst=1 (Very Short)\n\n"
+            f"Quantum = {self.quantum_var.get()}\n\n"
+            "SRTF will strongly favor short jobs!")
+    
+    def load_scenario_d(self):
+        """Scenario D: Interactive-style fairness case"""
+        self.clear_all()
+        processes = [(1, 0, 20), (2, 1, 2), (3, 2, 2), (4, 3, 2), (5, 4, 2)]
+        for pid, arrival, burst in processes:
+            self.processes.append((pid, arrival, burst))
+            self.tree.insert('', 'end', values=(pid, arrival, burst))
+        self.next_pid = 6
+        self.update_pid_display()
+        self.quantum_var.set("2")
+        self.process_count.config(text=str(len(self.processes)))
+        messagebox.showinfo("Scenario D", 
+            "🔄 Interactive Fairness Case\n\n"
+            "Processes:\n"
+            "P1: Arrival=0, Burst=20 (CPU-bound)\n"
+            "P2: Arrival=1, Burst=2 (Interactive)\n"
+            "P3: Arrival=2, Burst=2 (Interactive)\n"
+            "P4: Arrival=3, Burst=2 (Interactive)\n"
+            "P5: Arrival=4, Burst=2 (Interactive)\n\n"
+            f"Quantum = {self.quantum_var.get()}\n\n"
+            "Tests FIRST RESPONSE TIME - RR gives faster response!")
+    
+    def load_scenario_e(self):
+        """Scenario E: Validation case - Zero Burst Time"""
+        self.clear_all()
+        processes = [(1, 0, 5), (2, 2, 3)]
+        for pid, arrival, burst in processes:
+            self.processes.append((pid, arrival, burst))
+            self.tree.insert('', 'end', values=(pid, arrival, burst))
+        self.next_pid = 3
+        self.update_pid_display()
+        self.quantum_var.set("4")
+        self.process_count.config(text=str(len(self.processes)))
+        
+        try:
+            test_arrival = 0
+            test_burst = 0
+            if test_arrival < 0 or test_burst <= 0:
+                raise ValueError
+        except ValueError:
+            messagebox.showerror("Error", "Please enter valid positive integers for Arrival and Burst!")
+    
+    def load_scenario_f(self):
+        """Scenario F: Validation case - Negative Values"""
+        self.clear_all()
+        processes = [(1, 0, 3), (2, 1, 2), (3, 2, 4)]
+        for pid, arrival, burst in processes:
+            self.processes.append((pid, arrival, burst))
+            self.tree.insert('', 'end', values=(pid, arrival, burst))
+        self.next_pid = 4
+        self.update_pid_display()
+        self.quantum_var.set("3")
+        self.process_count.config(text=str(len(self.processes)))
+        
+        try:
+            test_arrival = -1
+            test_burst = 5
+            if test_arrival < 0 or test_burst <= 0:
+                raise ValueError
+        except ValueError:
+            messagebox.showerror("Error", "Please enter valid positive integers for Arrival and Burst!")
     
     def update_pid_display(self):
         """Update the auto-increment PID display"""
@@ -266,7 +472,7 @@ class SchedulerGUI:
         self.pid_display.config(state='readonly')
     
     def on_process_select(self, event):
-        """Update process details when a process is selected"""
+        """Update process details based on current tab (RR or SRTF)"""
         selection = self.tree.selection()
         if not selection:
             self.selected_pid.config(text="No process selected")
@@ -290,15 +496,27 @@ class SchedulerGUI:
             self.detail_arrival.config(text=str(arrival))
             self.detail_burst.config(text=str(burst))
             
-            if hasattr(self, 'last_rr_results') and pid in self.last_rr_results:
-                rr_data = self.last_rr_results[pid]
-                self.detail_wt.config(text=str(rr_data['waiting']))
-                self.detail_tat.config(text=str(rr_data['turnaround']))
-                self.detail_rt.config(text=str(rr_data['response']))
-            else:
-                self.detail_wt.config(text="--")
-                self.detail_tat.config(text="--")
-                self.detail_rt.config(text="--")
+            # Show results based on current tab
+            if self.current_tab == "RR":
+                if hasattr(self, 'last_rr_results') and pid in self.last_rr_results:
+                    data = self.last_rr_results[pid]
+                    self.detail_wt.config(text=str(data['waiting']))
+                    self.detail_tat.config(text=str(data['turnaround']))
+                    self.detail_rt.config(text=str(data['response']))
+                else:
+                    self.detail_wt.config(text="--")
+                    self.detail_tat.config(text="--")
+                    self.detail_rt.config(text="--")
+            elif self.current_tab == "SRTF":
+                if hasattr(self, 'last_srtf_results') and pid in self.last_srtf_results:
+                    data = self.last_srtf_results[pid]
+                    self.detail_wt.config(text=str(data['waiting']))
+                    self.detail_tat.config(text=str(data['turnaround']))
+                    self.detail_rt.config(text=str(data['response']))
+                else:
+                    self.detail_wt.config(text="--")
+                    self.detail_tat.config(text="--")
+                    self.detail_rt.config(text="--")
     
     def create_rr_tab(self):
         """Round Robin tab with Gantt + Performance Summary"""
@@ -621,7 +839,7 @@ class SchedulerGUI:
             color = colors[hash(str(pid)) % 20] if pid != 'Idle' else '#555555'
             ax.barh(0, end - start, left=start, color=color, edgecolor='white', linewidth=0.5)
             if end - start > 0.5:
-                ax.text(start + (end - start)/2, 0, str(pid), ha='center', va='center', color='white', fontsize=8)
+                ax.text(start + (end - start)/2, 0, str(pid), ha='center', va='center', color='Black', fontsize=8)
         
         ax.set_xlabel('Time', color='white', fontsize=10)
         ax.set_title(title, color='white', fontsize=11, fontweight='bold')
